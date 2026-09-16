@@ -6,6 +6,15 @@ type MapRule = {
   transform?: (value: any) => any
 }
 
+const normalizeTrackerFilterOperators = (value: any) => {
+  if (typeof value !== "string") return value;
+
+  return value.replace(
+    /:(LIKE|ILIKE|EQ|NE|GT|GE|LT|LE|IN|TOKEN):/g,
+    (_match, operator) => `:${String(operator).toLowerCase()}:`
+  );
+}
+
 export const rules: Record<string, MapRule> = {
   trackedEntities: {
     to: "trackedEntity",
@@ -39,13 +48,21 @@ export const rules: Record<string, MapRule> = {
   enrollmentStatus: {
     to: "programStatus",
   },
+
+  filter: {
+    to: "filter",
+    transform: normalizeTrackerFilterOperators,
+  },
 }
 
 
 export const convertEventQueryProps = ({ queryProps, apiVersion }
   : { queryProps: EventQueryProps, apiVersion: number }): EventQueryProps => {
-  if (apiVersion < 41)
+  // Keep tracker event query params normalized for supported DHIS2 versions (2.38-2.42)
+  // so hooks can continue using legacy app param names safely.
+  if (apiVersion >= 38) {
     return { ...transformQueryParams({ rules, params: queryProps }) as EventQueryProps }
+  }
 
   return { ...queryProps }
 }

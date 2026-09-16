@@ -29,17 +29,26 @@ export default function useSearchEnrollments(props: useSearchEnrollmentsProps) {
         setLoading(true)
         getTrackersearch({ program, filters, orgUnit })
             .then(async (teiResponse: any) => {
+                const instances = Array.isArray(teiResponse?.results?.instances) ? teiResponse.results.instances : [];
 
-                for (const tei of teiResponse?.results?.instances) {
+                for (const tei of instances) {
                     let socioEconomicsResponse: any[] = []
 
-                    const registrationResponse = await getEvents({
-                        program, programStage: registration.programStage as unknown as string, trackedEntities: tei?.trackedEntity, fields
-                    })
+                    const registrationResponse = registration?.programStage
+                        ? await getEvents({
+                            program,
+                            programStage: registration.programStage as unknown as string,
+                            trackedEntities: tei?.trackedEntity,
+                            fields
+                        })
+                        : []
 
-                    if (socioEconomics) {
+                    if (socioEconomics?.programStage) {
                         socioEconomicsResponse = await getEvents({
-                            program, programStage: socioEconomics.programStage as unknown as string, trackedEntities: tei?.trackedEntity, fields
+                            program,
+                            programStage: socioEconomics.programStage as unknown as string,
+                            trackedEntities: tei?.trackedEntity,
+                            fields
                         }) || []
                     }
 
@@ -66,7 +75,7 @@ export default function useSearchEnrollments(props: useSearchEnrollmentsProps) {
                 setLoading(false)
                 setError(true)
                 show({
-                    message: `${("Could not get selected enrollment details")}: ${error.message}`,
+                    message: `${("Could not get selected enrollment details")}: ${error?.message ?? error}`,
                     type: { critical: true }
                 });
             })

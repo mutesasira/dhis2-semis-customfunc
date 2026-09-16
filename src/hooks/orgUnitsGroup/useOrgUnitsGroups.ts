@@ -9,7 +9,7 @@ const OPTION_GROUPS_QUERY = {
     results: {
         resource: "organisationUnitGroups",
         params: {
-            fields: "code~rename(value),displayName~rename(label),organisationUnits[id~rename(value),displayName~rename(label)]",
+            fields: "id,code~rename(value),displayName~rename(label),organisationUnits[id~rename(value),displayName~rename(label)]",
             paging: false
 
         }
@@ -50,6 +50,10 @@ export function useOrgUnitsGroups():any {
             const cached = await getDataFromDB('organisationUnitGroups', 'organisationUnitGroups');
             if (cached?.data && Array.isArray(cached.data) && cached.data.length > 0) {
                 setOrgUnitsGroupsConfigState(cached.data);
+                // Older cache entries may not contain group ids required by d2:inOrgUnitGroup.
+                if (cached.data.some((group: any) => !group?.id)) {
+                    void refetch();
+                }
             } else {
                 void refetch()
             }

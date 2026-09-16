@@ -47,6 +47,8 @@ export const formatAttributeVariables = (programTrackedEntityAttributes: any[]) 
             type: VariablesTypes.Attribute
         }
     })
+    if (!process.env.NODE_ENV?.includes("production")) {
+    }
     return formattedAttributes;
 }
 
@@ -72,6 +74,8 @@ export const formatDataElementVariables = (programStageDataElements: any[], type
             type
         }
     }) as []
+    if (!process.env.NODE_ENV?.includes("production")) {
+    }
     return formattedDataElements;
 }
 
@@ -99,5 +103,3 @@ export const formatDefaultColumns = (defaultColumns: string[]) => {
     }) as []
     return formattedDefaultColumns;
 }
-
-

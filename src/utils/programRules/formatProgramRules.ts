@@ -15,6 +15,7 @@ export function formatProgramRules(programRules: ProgramRuleConfig[]): Formatted
                 programStage: prules?.programStage?.id,
                 data: pRulesAction.data,
                 optionGroup: pRulesAction?.optionGroup?.id,
+                option: pRulesAction?.option?.id,
                 displayName: pRulesAction?.displayName,
                 id: pRulesAction?.id,
                 program: prules?.program?.id

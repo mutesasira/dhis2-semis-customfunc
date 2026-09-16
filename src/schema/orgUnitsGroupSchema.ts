@@ -1,6 +1,8 @@
 import { atom } from "recoil"
 
 export interface OrgUnitsGroupsConfig {
+    id?: string,
+    code?: string,
     value: string,
     label: string,
     organisationUnits: Array<{

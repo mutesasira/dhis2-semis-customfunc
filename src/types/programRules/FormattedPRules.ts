@@ -7,6 +7,7 @@ interface FormattedPRulesType {
     programStage?: string | undefined
     data?: string | undefined
     optionGroup?: string | undefined
+    option?: string | undefined
     displayName?: string | undefined
     id?: string
     program?: string

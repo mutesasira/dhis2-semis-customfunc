@@ -29,10 +29,19 @@ export function useGetProgramRulesVariables(programs: string[]):any {
     const { getDataFromDB, saveDataToDB } = useCacheData();
     const [error, setError] = useState<boolean>(false)
     const [, setProgramRuleVariablesConfigState] = useRecoilState(ProgramRulesVariablesConfigState);
+    const normalizedPrograms = Array.from(
+        new Set(
+            (Array.isArray(programs) ? programs : [])
+                .flatMap((program) => typeof program === "string" ? program.split(",") : [])
+                .map((program) => program.trim())
+                .filter(Boolean)
+        )
+    );
+    const programsKey = normalizedPrograms.join(",");
 
     const { data, loading: loadingPRulesVariables, refetch } = useDataQuery<ProgramRulesVariablesQueryResponse>(PROGRAM_RULES_VARIABLES_QUERY, {
         variables: {
-            programFilter: `program.id:in:[${programs.join(",")}]`
+            programFilter: `program.id:in:[${programsKey}]`
         },
         onError(error: { message: string }) {
             show({
@@ -50,15 +59,20 @@ export function useGetProgramRulesVariables(programs: string[]):any {
     })
 
     useEffect(() => {
+        if (!programsKey) {
+            setProgramRuleVariablesConfigState([]);
+            return;
+        }
+
         (async () => {
             const cached = await getDataFromDB('programRuleVariables', 'programRuleVariables');
             if (cached?.data && Array.isArray(cached.data) && cached.data.length > 0) {
                 setProgramRuleVariablesConfigState(cached.data);
-            } else {
-                void refetch();
             }
+            // Always refresh when programs are available so variables match current configuration.
+            void refetch();
         })();
-    }, [])
+    }, [programsKey])
 
     return { loadingPRulesVariables, refetch, errorPRulesVariables: error }
 }

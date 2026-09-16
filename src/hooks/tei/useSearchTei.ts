@@ -7,13 +7,13 @@ export function useSearchTei() {
     const { getCompleteTeis } = useGetCompleteTeis()
 
     async function getTrackersearch({ program, orgUnit, filters }: { program: string, filters: string, orgUnit?: string }) {
+        const hasOrgUnit = typeof orgUnit === "string" && orgUnit.trim().length > 0;
         return await getCompleteTeis({
             pageSize: 5,
             page: 1,
             program,
-            orgUnit,
             totalPages: true,
-            orgUnitMode: "ACCESSIBLE",
+            ...(hasOrgUnit ? { orgUnit, orgUnitMode: "SELECTED" } : { orgUnitMode: "ACCESSIBLE" }),
             filter: filters.slice(0, -1),
         } as TeiQueryProps).then((resp: any) => {
             return {
@@ -22,6 +22,7 @@ export function useSearchTei() {
         }).catch((error: any) => {
             show({ message: `Occurred error wihile fetching data: ${error}`, type: { critical: true } })
             setTimeout(hide, 5000);
+            throw error;
         });
 
     }

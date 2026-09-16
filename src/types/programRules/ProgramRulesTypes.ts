@@ -25,6 +25,9 @@ interface ProgramRuleAction {
     optionGroup?: {
         id: string
     }
+    option?: {
+        id: string
+    }
     programStageSection?: {
         id: string
     }

@@ -29,10 +29,21 @@ const useValidateFile = (program: any, mutateType: "POST" | "UPDATE") => {
     const { displayName } = program
     const { urlParameters } = useUrlParams()
     const { sectionType, school } = urlParameters
-    const Profile = (sectionType ?? '').substring(0, 1).toUpperCase() + (sectionType ?? '').substring(1, (sectionType ?? '').length) + ' profile'
+
+    const resolveProfileKey = (data: any[], section?: string) => {
+        const firstRow = data?.[0] ?? {}
+        const keys = Object.keys(firstRow)
+        const capitalizedSection = section ? section.charAt(0).toUpperCase() + section.slice(1) : ""
+        const defaultKey = capitalizedSection ? `${capitalizedSection} profile` : ""
+        if (defaultKey && keys.includes(defaultKey)) return defaultKey
+
+        const profileKey = keys.find((key) => key.toLowerCase().endsWith("profile"))
+        return profileKey || defaultKey || "Student profile"
+    }
 
     const validador = async ({ module, data }: { module: string, data: any[] }) => {
-        const { invalidData, uniqueAttributes, validData } = madatoryFieldsValidator(program, data, module, Profile)
+        const profile = resolveProfileKey(data, sectionType)
+        const { invalidData, uniqueAttributes, validData } = madatoryFieldsValidator(program, data, module, profile)
         setInvalidRecords(invalidData)
 
         if (module !== "enrollment") {
@@ -44,7 +55,7 @@ const useValidateFile = (program: any, mutateType: "POST" | "UPDATE") => {
         if (mutateType === "POST" && module === "enrollment") {
             const filterParams = validData.map((student: any) => {
                 const params = uniqueAttributes.flatMap((attributes: any) => {
-                    const value = student?.['Student profile']?.[attributes.trackedEntityAttribute.id]
+                    const value = student?.[profile]?.[attributes.trackedEntityAttribute.id]
                     return value ? [`${attributes.trackedEntityAttribute.id}:EQ:${value}`] : null
                 })?.filter(x => x !== null)
                 return { student, params }

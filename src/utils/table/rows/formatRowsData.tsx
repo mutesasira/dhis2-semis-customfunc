@@ -8,11 +8,18 @@ export function formatRowsData({ registrationInstances, teiInstances, isBasicSta
 
     for (const event of registrationInstances ?? []) {
         const teiDetails = teiInstances?.find(tei => tei.trackedEntity === event.trackedEntity);
+        if (teiDetails && !process.env.NODE_ENV?.includes("production")) {
+        } else if (!teiDetails && !process.env.NODE_ENV?.includes("production")) {
+        }
+
+        if (teiDetails && Object.keys(teiDetails).length && !process.env.NODE_ENV?.includes("production")) {
+        }
 
         // Find the enrollment that matches the current academic year event's 
         const currentEnrollment = teiDetails?.enrollments?.find(enrollment => enrollment.enrollment === event.enrollment);
 
         allRows.push({
+            ...(process.env.NODE_ENV?.includes("production") ? {} : { debugKey: teiDetails?.trackedEntity }),
             ...dataValues(event.dataValues),
             ...(attributes((teiDetails?.attributes) ?? [])),
             // If isBasicStage is false, the function is being called by `getStageData`, 
